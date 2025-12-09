@@ -1,0 +1,26 @@
+# Ignore environment file
+.env
+
+# Ignore node_modules (if using Node.js)
+node_modules/
+
+# Ignore Python virtual environment
+venv/
+__pycache__/
+
+# Ignore VS Code settings
+.vscode/
+
+# Ignore build or dist folders
+dist/
+build/
+
+# Ignore Report 
+Report/ 
+
+# Ignore Playwright_user_data 
+playwright_user_data/ 
+
+
+package-lock.json/
+package.json/
