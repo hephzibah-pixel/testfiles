@@ -1,0 +1,55 @@
+2025-12-22 07:29:25 - main_automation - INFO - Automation started
+2025-12-22 07:29:34 - main_automation - INFO - Launching browser: Echo https://app.onelogin.com/launch/2531026
+2025-12-22 07:29:44 - main_automation - INFO - Session override popup detected. Clicking 'Yes'...
+2025-12-22 07:29:50 - main_automation - INFO - Echo - ASSC OTP submitted successfully: 105758
+2025-12-22 07:29:55 - main_automation - INFO - 
+--- Processing TIN: 823452074 ---
+2025-12-22 07:30:16 - main_automation - INFO - Scraping data for TIN: 823452074
+2025-12-22 07:32:36 - main_automation - INFO - Logout button found. Clicking logout...
+2025-12-22 07:32:48 - main_automation - INFO - 
+Processing downloads for TIN: 823452074
+2025-12-22 07:33:25 - main_automation - INFO - 
+Updated download status saved in the same file: C:\Users\hephzibah_digiclarit\Echo\Report\Echo_-_ASSC_20251222.xlsx
+2025-12-22 07:33:45 - main_automation - INFO - Launching browser: Echo https://app.onelogin.com/launch/2542334
+2025-12-22 07:34:40 - main_automation - INFO - Echo - Divani Derm OTP submitted successfully: 367527
+2025-12-22 07:34:45 - main_automation - INFO - 
+--- Processing TIN: 831890213 ---
+2025-12-22 07:35:05 - main_automation - INFO - Scraping data for TIN: 831890213
+2025-12-22 07:35:19 - main_automation - INFO - 
+--- Processing TIN: 843215919 ---
+2025-12-22 07:35:40 - main_automation - INFO - Scraping data for TIN: 843215919
+2025-12-22 07:36:11 - main_automation - INFO - Clicked 'Continue as Practice Staff'
+2025-12-22 07:43:03 - main_automation - INFO - Logout button found. Clicking logout...
+2025-12-22 07:43:13 - main_automation - INFO - 
+Processing downloads for TIN: 831890213
+2025-12-22 08:03:31 - main_automation - INFO - 
+Processing downloads for TIN: 843215919
+2025-12-22 08:12:33 - main_automation - INFO - Automation finished
+2025-12-22 08:24:45 - main_automation - INFO - Automation started
+2025-12-22 08:24:54 - main_automation - INFO - Launching browser: Echo https://app.onelogin.com/launch/2531026
+2025-12-22 08:25:50 - main_automation - INFO - Echo - ASSC OTP submitted successfully: 276481
+2025-12-22 08:25:55 - main_automation - INFO - 
+--- Processing TIN: 823452074 ---
+2025-12-22 08:26:15 - main_automation - INFO - Scraping data for TIN: 823452074
+2025-12-22 08:28:39 - main_automation - INFO - Logout button found. Clicking logout...
+2025-12-22 08:28:50 - main_automation - INFO - 
+Processing downloads for TIN: 823452074
+2025-12-22 08:29:30 - main_automation - INFO - 
+Updated download status saved in the same file: C:\Users\hephzibah_digiclarit\Echo\Report\Echo_-_ASSC_20251222.xlsx
+2025-12-22 08:29:51 - main_automation - INFO - Launching browser: Echo https://app.onelogin.com/launch/2542334
+2025-12-22 08:30:45 - main_automation - INFO - Echo - Divani Derm OTP submitted successfully: 144318
+2025-12-22 08:30:50 - main_automation - INFO - 
+--- Processing TIN: 831890213 ---
+2025-12-22 08:31:10 - main_automation - INFO - Scraping data for TIN: 831890213
+2025-12-22 08:31:25 - main_automation - INFO - 
+--- Processing TIN: 843215919 ---
+2025-12-22 08:31:45 - main_automation - INFO - Scraping data for TIN: 843215919
+2025-12-22 08:32:21 - main_automation - INFO - Clicked 'Continue as Practice Staff'
+2025-12-22 08:39:41 - main_automation - INFO - Logout button found. Clicking logout...
+2025-12-22 08:39:52 - main_automation - INFO - 
+Processing downloads for TIN: 831890213
+2025-12-22 08:59:43 - main_automation - INFO - 
+Processing downloads for TIN: 843215919
+2025-12-22 09:09:35 - main_automation - INFO - 
+Updated download status saved in the same file: C:\Users\hephzibah_digiclarit\Echo\Report\Echo_-_Divani_Derm_20251222.xlsx
+2025-12-22 09:09:56 - main_automation - INFO - Automation finished

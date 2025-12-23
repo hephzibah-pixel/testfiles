@@ -1,0 +1,22 @@
+# Web Framework
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+pydantic>=2.0.0
+
+# Browser Automation
+playwright>=1.40.0
+
+# Data Processing
+pandas>=2.0.0
+openpyxl>=3.1.0
+
+# Authentication & Security
+pyotp>=2.9.0
+
+# Environment Variables
+python-dotenv>=1.0.0
+
+# HTTP Requests
+requests>=2.31.0
+urllib3>=2.0.0
+

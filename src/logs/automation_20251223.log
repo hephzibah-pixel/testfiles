@@ -1,0 +1,178 @@
+2025-12-23 02:00:11 - main_automation - INFO - Starting FastAPI server
+2025-12-23 02:00:26 - main_automation - INFO - Root endpoint called
+2025-12-23 02:17:36 - main_automation - INFO - Starting FastAPI server
+2025-12-23 02:18:42 - main_automation - INFO - Starting FastAPI server
+2025-12-23 02:18:51 - main_automation - INFO - Root endpoint called - serving UI
+2025-12-23 02:20:05 - main_automation - INFO - Root endpoint called - serving UI
+2025-12-23 02:20:35 - main_automation - INFO - Root endpoint called - serving UI
+2025-12-23 02:23:18 - main_automation - INFO - Root endpoint called - serving UI
+2025-12-23 02:26:21 - main_automation - INFO - Starting FastAPI server
+2025-12-23 02:26:28 - main_automation - INFO - Root endpoint called - serving UI
+2025-12-23 02:29:07 - main_automation - INFO - Automation started for 1 practice(s)
+2025-12-23 02:29:07 - main_automation - INFO - Date range: 12-10-2025 to 12-16-2025
+2025-12-23 02:29:18 - main_automation - INFO - Processing 1 practice(s) from payload
+2025-12-23 02:29:18 - main_automation - INFO - Launching browser: Echo https://app.onelogin.com/launch/2675880
+2025-12-23 02:30:10 - main_automation - INFO - No OTP secret found for Echo - AID, skipping.
+2025-12-23 02:30:19 - main_automation - INFO - Processing 1 practice(s) from payload
+2025-12-23 02:30:19 - main_automation - INFO - Launching browser: Echo https://app.onelogin.com/launch/2675880
+2025-12-23 02:30:26 - main_automation - INFO - Session override popup detected. Clicking 'Yes'...
+2025-12-23 02:30:28 - main_automation - INFO - No OTP secret found for Echo - AID, skipping.
+2025-12-23 02:30:37 - main_automation - INFO - Processing 1 practice(s) from payload
+2025-12-23 02:30:37 - main_automation - INFO - Launching browser: Echo https://app.onelogin.com/launch/2675880
+2025-12-23 02:30:43 - main_automation - INFO - Session override popup detected. Clicking 'Yes'...
+2025-12-23 02:30:45 - main_automation - INFO - No OTP secret found for Echo - AID, skipping.
+2025-12-23 02:30:54 - main_automation - INFO - Processing 1 practice(s) from payload
+2025-12-23 02:30:54 - main_automation - INFO - Launching browser: Echo https://app.onelogin.com/launch/2675880
+2025-12-23 02:31:00 - main_automation - INFO - Session override popup detected. Clicking 'Yes'...
+2025-12-23 02:31:03 - main_automation - INFO - No OTP secret found for Echo - AID, skipping.
+2025-12-23 02:31:12 - main_automation - INFO - Processing 1 practice(s) from payload
+2025-12-23 02:31:12 - main_automation - INFO - Launching browser: Echo https://app.onelogin.com/launch/2675880
+2025-12-23 02:31:19 - main_automation - INFO - Session override popup detected. Clicking 'Yes'...
+2025-12-23 02:31:21 - main_automation - INFO - No OTP secret found for Echo - AID, skipping.
+2025-12-23 02:31:31 - main_automation - INFO - Processing 1 practice(s) from payload
+2025-12-23 02:31:31 - main_automation - INFO - Launching browser: Echo https://app.onelogin.com/launch/2675880
+2025-12-23 02:31:37 - main_automation - INFO - Session override popup detected. Clicking 'Yes'...
+2025-12-23 02:31:40 - main_automation - INFO - No OTP secret found for Echo - AID, skipping.
+2025-12-23 02:31:49 - main_automation - INFO - Processing 1 practice(s) from payload
+2025-12-23 02:31:49 - main_automation - INFO - Launching browser: Echo https://app.onelogin.com/launch/2675880
+2025-12-23 02:31:57 - main_automation - INFO - Session override popup detected. Clicking 'Yes'...
+2025-12-23 02:31:59 - main_automation - INFO - No OTP secret found for Echo - AID, skipping.
+2025-12-23 02:32:05 - main_automation - ERROR - Automation failed: Event loop is closed
+Traceback (most recent call last):
+  File "D:\Project\Echo\src\main.py", line 260, in runner
+    await automation_app(playwright, logger, practice_data, request.startDate, request.endDate)
+GeneratorExit
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Project\Echo\src\main.py", line 259, in runner
+    async with async_playwright() as playwright:
+               ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\async_api\_context_manager.py", line 57, in __aexit__
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\_connection.py", line 321, in stop_async
+    self._transport.request_stop()
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\playwright\_impl\_transport.py", line 99, in request_stop
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\asyncio\streams.py", line 352, in close
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\asyncio\proactor_events.py", line 109, in close
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 833, in call_soon
+    self._check_closed()
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\asyncio\base_events.py", line 556, in _check_closed
+    raise RuntimeError('Event loop is closed')
+RuntimeError: Event loop is closed
+2025-12-23 02:45:52 - main_automation - INFO - Starting FastAPI server
+2025-12-23 02:46:04 - main_automation - INFO - Automation started for 1 practice(s)
+2025-12-23 02:46:04 - main_automation - INFO - Date range: 12-10-2025 to 12-16-2025
+2025-12-23 02:46:09 - main_automation - INFO - Processing 1 practice(s) from payload
+2025-12-23 02:46:09 - main_automation - INFO - Launching browser: Echo https://app.onelogin.com/launch/2675880
+2025-12-23 02:46:36 - main_automation - INFO - Stop requested
+2025-12-23 02:46:36 - main_automation - WARNING - No OTP secret found for Echo - AID, continuing without OTP.
+2025-12-23 02:46:40 - main_automation - INFO - Stop requested
+2025-12-23 02:46:41 - main_automation - WARNING - Automation cancelled
+2025-12-23 02:51:38 - main_automation - INFO - Automation started for 1 practice(s)
+2025-12-23 02:51:38 - main_automation - INFO - Date range: 12-10-2025 to 12-16-2025
+2025-12-23 02:51:43 - main_automation - INFO - Processing 1 practice(s) from payload
+2025-12-23 02:51:43 - main_automation - INFO - Launching browser: Echo https://app.onelogin.com/launch/2675880
+2025-12-23 02:51:55 - main_automation - INFO - Stop requested
+2025-12-23 02:51:55 - main_automation - WARNING - No OTP secret found for Echo - AID, continuing without OTP.
+2025-12-23 02:51:56 - main_automation - INFO - Stop requested
+2025-12-23 02:51:56 - main_automation - WARNING - Automation cancelled
+2025-12-23 02:56:57 - main_automation - INFO - Starting FastAPI server
+2025-12-23 02:57:02 - main_automation - INFO - Automation started for 1 practice(s)
+2025-12-23 02:57:02 - main_automation - INFO - Date range: 12-10-2025 to 12-16-2025
+2025-12-23 02:57:03 - main_automation - INFO - Initializing OneLogin Authenticator...
+2025-12-23 02:57:04 - main_automation - INFO - OneLogin Authenticator initialized successfully
+2025-12-23 02:57:04 - main_automation - INFO - Browser and page verified
+2025-12-23 02:57:04 - main_automation - INFO - Starting OneLogin authentication...
+2025-12-23 02:57:07 - main_automation - INFO - ✅ OneLogin authentication successful
+2025-12-23 02:57:07 - main_automation - INFO - Session token expires at: 2025-12-23 07:59:07+00:00
+2025-12-23 02:57:07 - main_automation - INFO - ✅ OneLogin Authenticator fully initialized and authenticated
+2025-12-23 02:57:07 - main_automation - INFO - Processing 1 practice(s) from payload
+2025-12-23 02:57:07 - main_automation - INFO - Launching browser: Echo https://app.onelogin.com/launch/2675880
+2025-12-23 02:57:50 - main_automation - INFO - Stop requested
+2025-12-23 02:57:50 - main_automation - WARNING - No OTP secret found for Echo - AID, continuing without OTP.
+2025-12-23 02:57:51 - main_automation - INFO - Stop requested
+2025-12-23 02:57:51 - main_automation - WARNING - Automation cancelled
+2025-12-23 02:59:19 - main_automation - INFO - Starting FastAPI server
+2025-12-23 02:59:25 - main_automation - INFO - Automation started for 1 practice(s)
+2025-12-23 02:59:25 - main_automation - INFO - Date range: 12-10-2025 to 12-16-2025
+2025-12-23 02:59:30 - main_automation - INFO - Processing 1 practice(s) from payload
+2025-12-23 02:59:30 - main_automation - INFO - Launching browser: Echo https://app.onelogin.com/launch/2675880
+2025-12-23 02:59:41 - main_automation - WARNING - No OTP secret found for Echo - AID, continuing without OTP.
+2025-12-23 02:59:42 - main_automation - INFO - Automation finished successfully
+2025-12-23 03:06:38 - main_automation - INFO - Starting FastAPI server
+2025-12-23 03:06:41 - main_automation - INFO - Automation started for 1 practice(s)
+2025-12-23 03:06:41 - main_automation - INFO - Date range: 12-10-2025 to 12-16-2025
+2025-12-23 03:06:43 - main_automation - INFO - Step 1: Verifying OneLogin Authenticator initialization...
+2025-12-23 03:06:43 - main_automation - INFO - ✅ Browser and page initialized successfully
+2025-12-23 03:06:43 - main_automation - INFO - Step 2: Starting OneLogin authentication...
+2025-12-23 03:06:46 - main_automation - INFO - Step 3: Verifying authentication status...
+2025-12-23 03:06:46 - main_automation - INFO - ✅ OneLogin authentication successful
+2025-12-23 03:06:46 - main_automation - INFO -    Session token expires at: 2025-12-23 08:08:46+00:00
+2025-12-23 03:06:46 - main_automation - INFO -    Access token expires at: 2025-12-23 10:18:25+00:00
+2025-12-23 03:06:46 - main_automation - INFO -    Current page URL: about:blank
+2025-12-23 03:06:46 - main_automation - INFO - ✅ OneLogin Authenticator fully validated and ready
+2025-12-23 03:06:46 - main_automation - INFO - ============================================================
+2025-12-23 03:06:46 - main_automation - INFO - Processing 1 practice(s) from payload
+2025-12-23 03:06:46 - main_automation - INFO - Launching browser: Echo https://app.onelogin.com/launch/2675880
+2025-12-23 03:06:56 - main_automation - INFO - Stop requested
+2025-12-23 03:06:56 - main_automation - WARNING - No OTP secret found for Echo - AID, continuing without OTP.
+2025-12-23 03:06:56 - main_automation - INFO - Stop requested
+2025-12-23 03:06:56 - main_automation - WARNING - Automation cancelled
+2025-12-23 03:08:43 - main_automation - INFO - Starting FastAPI server
+2025-12-23 03:08:51 - main_automation - INFO - Automation started for 1 practice(s)
+2025-12-23 03:08:51 - main_automation - INFO - Date range: 11-01-2025 to 12-16-2025
+2025-12-23 03:09:02 - main_automation - INFO - Processing 1 practice(s) from payload
+2025-12-23 03:09:02 - main_automation - INFO - Launching browser: Echo https://app.onelogin.com/launch/2531026
+2025-12-23 03:09:55 - main_automation - INFO - Echo - ASSC OTP submitted successfully: 826428
+2025-12-23 03:10:00 - main_automation - INFO - 
+--- Processing TIN: 823452074 ---
+2025-12-23 03:10:20 - main_automation - INFO - Scraping data for TIN: 823452074
+2025-12-23 03:11:16 - main_automation - INFO - Automation finished successfully
+2025-12-23 03:15:33 - main_automation - INFO - Starting FastAPI server
+2025-12-23 03:15:36 - main_automation - INFO - Automation started for 1 practice(s)
+2025-12-23 03:15:36 - main_automation - INFO - Date range: 11-01-2025 to 12-16-2025
+2025-12-23 03:15:45 - main_automation - INFO - Processing 1 practice(s) from payload
+2025-12-23 03:15:45 - main_automation - INFO - Launching browser: Echo https://app.onelogin.com/launch/2531026
+2025-12-23 03:15:51 - main_automation - INFO - Session override popup detected. Clicking 'Yes'...
+2025-12-23 03:15:55 - main_automation - INFO - Echo - ASSC OTP submitted successfully: 935614
+2025-12-23 03:16:00 - main_automation - INFO - 
+--- Processing TIN: 823452074 ---
+2025-12-23 03:16:21 - main_automation - INFO - Scraping data for TIN: 823452074
+2025-12-23 03:19:05 - main_automation - INFO - Starting FastAPI server
+2025-12-23 03:19:07 - main_automation - INFO - Automation started for 1 practice(s)
+2025-12-23 03:19:07 - main_automation - INFO - Date range: 11-01-2025 to 12-16-2025
+2025-12-23 03:19:17 - main_automation - INFO - Processing 1 practice(s) from payload
+2025-12-23 03:19:17 - main_automation - INFO - Launching browser: Echo https://app.onelogin.com/launch/2531026
+2025-12-23 03:19:24 - main_automation - INFO - Session override popup detected. Clicking 'Yes'...
+2025-12-23 03:19:31 - main_automation - INFO - Echo - ASSC OTP submitted successfully: 859583
+2025-12-23 03:19:36 - main_automation - INFO - 
+--- Processing TIN: 823452074 ---
+2025-12-23 03:19:56 - main_automation - INFO - Scraping data for TIN: 823452074
+2025-12-23 03:20:08 - main_automation - INFO - All TIN data saved in a single Excel file: D:\Project\Echo\src\Report\Echo_-_ASSC_20251223.xlsx
+2025-12-23 03:20:10 - main_automation - INFO - Launching browser: billing https://app.onelogin.com/launch/3740226
+2025-12-23 03:22:08 - main_automation - INFO - Logout button found. Clicking logout...
+2025-12-23 03:22:20 - main_automation - INFO - 
+Processing downloads for TIN: 823452074
+2025-12-23 03:22:50 - main_automation - INFO - 
+Updated download status saved in the same file: D:\Project\Echo\src\Report\Echo_-_ASSC_20251223.xlsx
+2025-12-23 03:23:11 - main_automation - INFO - Automation finished successfully
+2025-12-23 03:29:08 - main_automation - INFO - Starting FastAPI server
+2025-12-23 03:29:11 - main_automation - INFO - Automation started for 1 practice(s)
+2025-12-23 03:29:11 - main_automation - INFO - Date range: 11-01-2025 to 12-16-2025
+2025-12-23 03:29:20 - main_automation - INFO - Processing 1 practice(s) from payload
+2025-12-23 03:29:20 - main_automation - INFO - Launching browser: Echo https://app.onelogin.com/launch/2531026
+2025-12-23 03:30:13 - main_automation - INFO - Echo - ASSC OTP submitted successfully: 958181
+2025-12-23 03:30:18 - main_automation - INFO - 
+--- Processing TIN: 823452074 ---
+2025-12-23 03:30:38 - main_automation - INFO - Scraping data for TIN: 823452074
+2025-12-23 03:30:50 - main_automation - INFO - Creating new file: D:\Project\Echo\src\Echo automation Output\Echo - ASSC\Echo_-_ASSC_20251223.xlsx
+2025-12-23 03:30:50 - main_automation - INFO - All TIN data saved in Excel file: D:\Project\Echo\src\Echo automation Output\Echo - ASSC\Echo_-_ASSC_20251223.xlsx
+2025-12-23 03:30:53 - main_automation - INFO - Launching browser: billing https://app.onelogin.com/launch/3740226
+2025-12-23 03:32:53 - main_automation - INFO - Logout button found. Clicking logout...
+2025-12-23 03:33:04 - main_automation - INFO - 
+Processing downloads for TIN: 823452074
+2025-12-23 03:33:36 - main_automation - INFO - 
+Updated download status saved in the same file: D:\Project\Echo\src\Echo automation Output\Echo - ASSC\Echo_-_ASSC_20251223.xlsx
+2025-12-23 03:33:57 - main_automation - INFO - Automation finished successfully
+2025-12-23 03:39:18 - main_automation - INFO - Root endpoint called - serving UI
