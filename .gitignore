@@ -19,7 +19,8 @@ build/
 Report/ 
 
 # Ignore Playwright_user_data 
-playwright_user_data/ 
+playwright_user_data/
+playwright user data/ 
 
 
 package-lock.json/

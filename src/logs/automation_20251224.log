@@ -1,0 +1,162 @@
+2025-12-24 00:40:53 - main_automation - INFO - Starting FastAPI server
+2025-12-24 00:41:51 - main_automation - INFO - Root endpoint called - serving UI
+2025-12-24 00:43:47 - main_automation - INFO - Automation started for 2 practice(s)
+2025-12-24 00:43:47 - main_automation - INFO - Date range: 11-01-2025 to 12-16-2025
+2025-12-24 00:43:48 - main_automation - INFO - Automation already running
+2025-12-24 00:43:59 - main_automation - ERROR - Automation failed: Cannot create flow run. Failed to reach API at http://localhost:4200/api/.
+Traceback (most recent call last):
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\httpx\_transports\default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\httpx\_transports\default.py", line 394, in handle_async_request
+    resp = await self._pool.handle_async_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\httpcore\_async\connection_pool.py", line 256, in handle_async_request
+    raise exc from None
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\httpcore\_async\connection_pool.py", line 236, in handle_async_request
+    response = await connection.handle_async_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        pool_request.request
+        ^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\httpcore\_async\connection.py", line 101, in handle_async_request
+    raise exc
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\httpcore\_async\connection.py", line 78, in handle_async_request
+    stream = await self._connect(request)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\httpcore\_async\connection.py", line 124, in _connect
+    stream = await self._network_backend.connect_tcp(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\httpcore\_backends\auto.py", line 31, in connect_tcp
+    return await self._backend.connect_tcp(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\httpcore\_backends\anyio.py", line 113, in connect_tcp
+    with map_exceptions(exc_map):
+         ~~~~~~~~~~~~~~^^^^^^^^^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\httpcore\_exceptions.py", line 14, in map_exceptions
+    raise to_exc(exc) from exc
+httpcore.ConnectError: All connection attempts failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\prefect\client\orchestration.py", line 438, in api_healthcheck
+    await self._client.get("/health")
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\httpx\_client.py", line 1768, in get
+    return await self.request(
+           ^^^^^^^^^^^^^^^^^^^
+    ...<9 lines>...
+    )
+    ^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\httpx\_client.py", line 1540, in request
+    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\prefect\client\base.py", line 327, in send
+    response = await self._send_with_retry(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<24 lines>...
+    )
+    ^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\prefect\client\base.py", line 251, in _send_with_retry
+    response = await send(request, *send_args, **send_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\httpx\_client.py", line 1629, in send
+    response = await self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\httpx\_client.py", line 1657, in _send_handling_auth
+    response = await self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\httpx\_client.py", line 1694, in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\httpx\_client.py", line 1730, in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\httpx\_transports\default.py", line 393, in handle_async_request
+    with map_httpcore_exceptions():
+         ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\contextlib.py", line 162, in __exit__
+    self.gen.throw(value)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\httpx\_transports\default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ConnectError: All connection attempts failed
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\Project\Echo\src\main.py", line 269, in runner
+    await automation_app(playwright, logger, practice_data, request.startDate, request.endDate)
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\prefect\_internal\concurrency\api.py", line 150, in wait_for_call_in_loop_thread
+    return call.result()
+           ~~~~~~~~~~~^^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\prefect\_internal\concurrency\calls.py", line 318, in result
+    return self.future.result(timeout=timeout)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\prefect\_internal\concurrency\calls.py", line 179, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\prefect\_internal\concurrency\calls.py", line 389, in _run_async
+    result = await coro
+             ^^^^^^^^^^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\prefect\client\utilities.py", line 100, in with_injected_client
+    return await fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\prefect\engine.py", line 365, in create_then_begin_flow_run
+    await check_api_reachable(client, "Cannot create flow run")
+  File "C:\Users\dhamodharan_digiclar\AppData\Local\Programs\Python\Python313\Lib\site-packages\prefect\utilities\engine.py", line 680, in check_api_reachable
+    raise RuntimeError(
+        f"{fail_message}. Failed to reach API at {api_url}."
+    ) from connect_error
+RuntimeError: Cannot create flow run. Failed to reach API at http://localhost:4200/api/.
+2025-12-24 00:45:49 - main_automation - INFO - Starting FastAPI server
+2025-12-24 00:45:59 - main_automation - INFO - Automation started for 2 practice(s)
+2025-12-24 00:45:59 - main_automation - INFO - Date range: 11-01-2025 to 12-16-2025
+2025-12-24 00:46:00 - main_automation - INFO - Processing 2 practice(s) with max concurrency: 3
+2025-12-24 00:46:01 - main_automation - INFO - Starting practice: Echo - Divani Derm → 2542334
+2025-12-24 00:46:01 - main_automation - INFO - Starting practice: Echo - ASSC → 2531026
+2025-12-24 00:46:18 - main_automation - INFO - Launching browser: Echo https://app.onelogin.com/launch/2531026
+2025-12-24 00:46:20 - main_automation - INFO - Launching browser: Echo https://app.onelogin.com/launch/2542334
+2025-12-24 00:46:43 - main_automation - INFO - Echo - Divani Derm OTP submitted successfully: 096122
+2025-12-24 00:46:44 - main_automation - INFO - Echo - ASSC OTP submitted successfully: 020519
+2025-12-24 00:46:48 - main_automation - INFO - Processing 2 TINs for Echo - Divani Derm
+2025-12-24 00:46:48 - main_automation - INFO - Processing TIN: 831890213
+2025-12-24 00:46:49 - main_automation - INFO - Processing 1 TINs for Echo - ASSC
+2025-12-24 00:46:49 - main_automation - INFO - Processing TIN: 823452074
+2025-12-24 00:47:08 - main_automation - INFO - Scraping data for TIN: 831890213
+2025-12-24 00:47:09 - main_automation - INFO - Scraping data for TIN: 823452074
+2025-12-24 00:47:21 - main_automation - INFO - Processing TIN: 843215919
+2025-12-24 00:47:29 - main_automation - INFO - Creating new file: D:\Project\Echo\src\Echo automation Output\Echo - ASSC\Echo_-_ASSC_20251224.xlsx
+2025-12-24 00:47:29 - main_automation - INFO - All TIN data saved: D:\Project\Echo\src\Echo automation Output\Echo - ASSC\Echo_-_ASSC_20251224.xlsx
+2025-12-24 00:47:29 - main_automation - INFO - Processing billing for Echo - ASSC: 3740226
+2025-12-24 00:47:32 - main_automation - INFO - Launching billing: https://app.onelogin.com/launch/3740226
+2025-12-24 00:47:41 - main_automation - INFO - Scraping data for TIN: 843215919
+2025-12-24 00:47:50 - main_automation - WARNING - Practice Staff button not found: Page.wait_for_selector: Timeout 10000ms exceeded.
+Call log:
+  - waiting for locator("text='Continue as Practice Staff'") to be visible
+    - waiting for" https://sso.ema.md/auth/realms/Modmed/login-actions/authenticate?session_code=8-K80hxd6RtVvV2fY7FT_KhyorlauhWZzs2WhsdtuBI&execution=2b2c89d8-cb80-4895-93b4-0dad5ace8b2a&client_id=ema&tab_id=t9uCTTm4Z…" navigation to finish...
+    - navigated to "https://aesthetixskin.ema.md/ema/practice/financial/Financials.action"
+
+2025-12-24 00:47:54 - main_automation - INFO - Creating new file: D:\Project\Echo\src\Echo automation Output\Echo - Divani Derm\Echo_-_Divani_Derm_20251224.xlsx
+2025-12-24 00:47:54 - main_automation - INFO - All TIN data saved: D:\Project\Echo\src\Echo automation Output\Echo - Divani Derm\Echo_-_Divani_Derm_20251224.xlsx
+2025-12-24 00:47:54 - main_automation - INFO - Processing billing for Echo - Divani Derm: 3740255
+2025-12-24 00:47:57 - main_automation - INFO - Launching billing: https://app.onelogin.com/launch/3740255
+2025-12-24 00:48:10 - main_automation - INFO - Clicked 'Continue as Practice Staff'
+2025-12-24 00:49:13 - main_automation - INFO - Logging out from billing...
+2025-12-24 00:49:24 - main_automation - INFO - Processing downloads for TIN: 823452074
+2025-12-24 00:55:02 - main_automation - INFO - Logging out from billing...
+2025-12-24 00:55:12 - main_automation - INFO - Processing downloads for TIN: 831890213

@@ -1,7 +1,11 @@
 import sys
+import os
 from pathlib import Path
 from typing import List, Optional
 from pydantic import BaseModel, Field
+
+# Configure Prefect BEFORE any imports that might use it
+os.environ["PREFECT_API_URL"] = os.getenv("PREFECT_API_URL", "http://localhost:4200/api")
 
 project_root = Path(__file__).parent.parent
 if str(project_root) not in sys.path:
@@ -12,7 +16,12 @@ from fastapi.responses import HTMLResponse
 from playwright.async_api import async_playwright
 from src.fixtures.automation import automation_app
 from src.utils.logger import setup_logger
+from src.utils.settings import USER_DATA_DIR
 import asyncio
+import shutil
+import os
+import psutil
+import subprocess
 
 logger = setup_logger("main_automation")
 
@@ -274,15 +283,67 @@ async def start_automation(request: StartAutomationRequest):
 
 @app.post("/stop")
 async def stop_automation():
+    """
+    Stop the running automation, close all Chromium browsers, and clean up user data folder.
+    """
     global automation_task
 
     if not automation_task or automation_task.done():
         logger.info("No automation running")
         return {"status": "not running"}
 
+    # Cancel the automation task
     automation_task.cancel()
-    logger.info("Stop requested")
-    return {"status": "stopping"}
+    logger.info("Stop requested - cancelling automation task")
+    
+    # Wait a moment for graceful cancellation
+    try:
+        await asyncio.wait_for(automation_task, timeout=5.0)
+    except (asyncio.CancelledError, asyncio.TimeoutError):
+        pass
+    
+    # Kill all Chromium processes launched by this application
+    try:
+        killed_count = 0
+        for proc in psutil.process_iter(['pid', 'name', 'cmdline']):
+            try:
+                # Check if it's a chromium/chrome process with our user data dir
+                if proc.info['name'] and 'chrome' in proc.info['name'].lower():
+                    cmdline = proc.info.get('cmdline', [])
+                    if cmdline and any('playwright user data' in str(arg) for arg in cmdline):
+                        logger.info(f"Killing Chromium process: PID {proc.info['pid']}")
+                        proc.kill()
+                        killed_count += 1
+            except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+                pass
+        
+        if killed_count > 0:
+            logger.info(f"Killed {killed_count} Chromium browser process(es)")
+            # Wait for processes to terminate
+            await asyncio.sleep(2)
+    except Exception as e:
+        logger.error(f"Error killing browser processes: {e}")
+    
+    # Clean up playwright user data folder
+    try:
+        user_data_path = os.path.abspath(USER_DATA_DIR)
+        if os.path.exists(user_data_path):
+            logger.info(f"Cleaning up user data directory: {user_data_path}")
+            shutil.rmtree(user_data_path)
+            logger.info("Successfully cleaned up playwright user data folder")
+            cleanup_status = "cleaned"
+        else:
+            logger.info("User data directory does not exist, nothing to clean")
+            cleanup_status = "not_found"
+    except Exception as e:
+        logger.error(f"Error cleaning up user data folder: {e}")
+        cleanup_status = f"error: {str(e)}"
+    
+    return {
+        "status": "stopped",
+        "message": "Automation stopped, browsers closed, and user data cleaned",
+        "cleanup": cleanup_status
+    }
 
 if __name__ == "__main__":
     import uvicorn
