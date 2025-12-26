@@ -8,7 +8,7 @@ from typing import Dict, Any
 # Configure Prefect BEFORE any imports that might use it
 os.environ["PREFECT_API_URL"] = os.getenv("PREFECT_API_URL", "http://localhost:4200/api")
 
-from prefect import flow, task
+from prefect import flow, task, get_run_logger
 
 from src.auth.onelogin_authenticator import OneLoginAuthenticator
 from src.utils.settings import USER_DATA_DIR, base_url, OTP_SECRETS_JSON, REPORT_DIR, MAX_CONCURRENT_TASKS
@@ -18,7 +18,7 @@ from src.pages.echo_portal.form_selectors import get_tin_options,get_status_opti
 from src.pages.echo_portal.data_scraper import Scrape_All_Pages_As_Pandas 
 from src.pages.billing_portal.payer_payments import go_to_payer_payments 
 from src.pages.billing_portal.transaction_status import search_document_ids 
-from src.pages.echo_portal.document_downloader import find_row_across_pages, wait_for_table 
+from src.pages.echo_portal.document_downloader import process_excel_and_download_for_tin, wait_for_table 
 import time 
 import pandas as pd 
 import openpyxl
@@ -28,231 +28,11 @@ import logging
 
 
 @task(
-    retries=2,
-    retry_delay_seconds=5,
-    name="Process Single Document"
-)
-async def process_single_document(
-    page,
-    doc_id: str,
-    app_name: str,
-    pdf_folder: Path,
-    settlement: str,
-    status: str,
-    df: pd.DataFrame,
-    index: int
-) -> Dict[str, Any]:
-    """
-    Process a single document ID - downloads PDF if conditions are met.
-    This is a Prefect task that handles individual document processing with retry logic.
-    
-    Args:
-        page: Playwright page object
-        doc_id: Document ID to process
-        app_name: Application name for file naming
-        pdf_folder: Folder to save PDFs
-        settlement: Settlement status from DataFrame
-        status: Document status from DataFrame
-        df: DataFrame to update
-        index: Row index in DataFrame
-        
-    Returns:
-        Dictionary with processing result
-    """
-    try:
-        # Skip if already downloaded
-        if df.at[index, "Download_Status"] == "Downloaded":
-            return {
-                "doc_id": doc_id,
-                "status": "skipped",
-                "reason": "already_downloaded"
-            }
-        
-        # Skip if Nonpayment RA
-        if "Nonpayment RA" in doc_id:
-            df.at[index, "Download_Status"] = "Skipped"
-            return {
-                "doc_id": doc_id,
-                "status": "skipped",
-                "reason": "nonpayment_ra"
-            }
-        
-        # Skip if settlement/status conditions not met
-        if settlement.upper() in ["N/A", "NOT CLEARED", ""] or status.upper() != "UNPOSTED":
-            df.at[index, "Download_Status"] = "Skipped"
-            return {
-                "doc_id": doc_id,
-                "status": "skipped",
-                "reason": "settlement_conditions_not_met"
-            }
-        
-        # Find row across pages (sequential navigation required)
-        try:
-            row_locator = await find_row_across_pages(page, doc_id)
-        except Exception as e:
-            print(f"Table error for {doc_id}: {e}")
-            df.at[index, "Download_Status"] = "Pending"
-            return {
-                "doc_id": doc_id,
-                "status": "failed",
-                "reason": f"table_error: {str(e)}"
-            }
-        
-        if not row_locator:
-            df.at[index, "Download_Status"] = "Pending"
-            return {
-                "doc_id": doc_id,
-                "status": "failed",
-                "reason": "document_not_found"
-            }
-        
-        # Save PDF in practice-specific PDF folder
-        save_path = pdf_folder / f"{app_name.replace(' ', '_')}_{doc_id}.pdf"
-        
-        # Download with retries
-        MAX_ATTEMPTS = 3
-        for attempt in range(MAX_ATTEMPTS):
-            try:
-                async with row_locator.page.expect_download() as download_info:
-                    await row_locator.locator("a:has-text('EPP')").click()
-                
-                download = await download_info.value
-                await download.save_as(str(save_path))
-                
-                df.at[index, "Download_Status"] = "Downloaded"
-                print(f"Downloaded: {save_path}")
-                
-                return {
-                    "doc_id": doc_id,
-                    "status": "success",
-                    "file_path": str(save_path)
-                }
-                
-            except Exception as e:
-                print(f"Retry {attempt+1} failed for {doc_id}: {e}")
-                if attempt < MAX_ATTEMPTS - 1:
-                    await page.wait_for_timeout(3000)
-        
-        # If all retries failed
-        df.at[index, "Download_Status"] = "Pending"
-        return {
-            "doc_id": doc_id,
-            "status": "failed",
-            "reason": "download_failed_after_retries"
-        }
-        
-    except Exception as e:
-        df.at[index, "Download_Status"] = "Pending"
-        return {
-            "doc_id": doc_id,
-            "status": "error",
-            "error": str(e)
-        }
-
-
-@flow(
-    name="Process Echo Documents",
-    log_prints=True
-)
-async def process_echo_documents_flow(
-    page,
-    df: pd.DataFrame,
-    app_name: str,
-    pdf_folder: Path
-) -> Dict[str, Any]:
-    """
-    Prefect Flow to process Echo documents sequentially.
-    Documents are processed one by one because page navigation must be sequential.
-    
-    Args:
-        page: Playwright page object
-        df: DataFrame containing document data
-        app_name: Application name
-        pdf_folder: Folder to save PDFs
-        
-    Returns:
-        Dictionary with processing statistics
-    """
-    # Ensure PDF folder exists
-    pdf_folder = Path(pdf_folder)
-    pdf_folder.mkdir(parents=True, exist_ok=True)
-    
-    # Initialize Download_Status if not present
-    if "Download_Status" not in df.columns:
-        df["Download_Status"] = ""
-    
-    # Process documents sequentially (page navigation requires sequential processing)
-    results = []
-    total = len(df)
-    
-    print(f"Processing {total} documents for {app_name}")
-    
-    for index, row in df.iterrows():
-        doc_id = str(row["Document ID"]).strip()
-        settlement = str(row.get("Settlement", "")).strip()
-        status = str(row.get("Status", "")).strip()
-        
-        # Process document using Prefect task (with automatic retry logic)
-        result = await process_single_document(
-            page=page,
-            doc_id=doc_id,
-            app_name=app_name,
-            pdf_folder=pdf_folder,
-            settlement=settlement,
-            status=status,
-            df=df,
-            index=index
-        )
-        results.append(result)
-    
-    # Aggregate results
-    successful = sum(1 for r in results if isinstance(r, dict) and r.get("status") == "success")
-    failed = sum(1 for r in results if isinstance(r, dict) and r.get("status") in ["failed", "error"])
-    skipped = sum(1 for r in results if isinstance(r, dict) and r.get("status") == "skipped")
-    
-    statistics = {
-        "total": total,
-        "successful": successful,
-        "failed": failed,
-        "skipped": skipped
-    }
-    
-    print(f"Processing complete for {app_name}: {statistics}")
-    return statistics
-
-
-async def process_echo_documents(
-    page,
-    df: pd.DataFrame,
-    app_name: str,
-    pdf_folder: Path
-) -> Dict[str, Any]:
-    """
-    Entry point function that calls the Prefect flow.
-    This is a regular async function (not a Prefect flow) that orchestrates
-    the Prefect flow execution for Echo document processing.
-    
-    Args:
-        page: Playwright page object
-        df: DataFrame containing document data
-        app_name: Application name
-        pdf_folder: Folder to save PDFs
-        
-    Returns:
-        Dictionary with processing statistics
-    """
-    return await process_echo_documents_flow(
-        page=page,
-        df=df,
-        app_name=app_name,
-        pdf_folder=pdf_folder
-    )
-
-
-@task(
     retries=1,
     retry_delay_seconds=10,
-    name="Process Single Practice"
+    name="Process Single Practice",
+    tags=["practice", "automation"],
+    task_run_name="practice-{app_name}"
 )
 async def process_single_practice(
     playwright: Playwright,
@@ -466,64 +246,168 @@ async def process_single_practice(
             # Process Billing if available
             billing_id = echo_data.get("billing_id")
             
+            print(f"\n{'='*60}")
+            print(f"BILLING CHECK FOR {app_name}")
+            print(f"Billing ID: {billing_id}")
+            print(f"{'='*60}")
+            logger.info(f"Billing ID check for {app_name}: {billing_id}")
+            
             if billing_id:
-                print(f"{app_name} → Billing ID: {billing_id}")
+                print(f"{app_name} → Billing ID found: {billing_id}")
                 logger.info(f"Processing billing for {app_name}: {billing_id}")
                 
-                new_page = await page.context.new_page()
-                await new_page.goto(f"{base_url}{billing_id}", wait_until="domcontentloaded")
-                logger.info(f"Launching billing: {base_url}{billing_id}")
-                await new_page.wait_for_load_state("networkidle")
-                await new_page.wait_for_selector("body", state="visible")
-                
                 try:
-                    button = await new_page.wait_for_selector("text='Continue as Practice Staff'", timeout=10000)
-                    if button:
-                        await button.click()
-                        print("Clicked 'Continue as Practice Staff'")
-                        logger.info("Clicked 'Continue as Practice Staff'")
+                    new_page = await page.context.new_page()
+                    print(f"Opening billing page: {base_url}{billing_id}")
+                    await new_page.goto(f"{base_url}{billing_id}", wait_until="domcontentloaded")
+                    logger.info(f"Launching billing: {base_url}{billing_id}")
+                    await new_page.wait_for_load_state("networkidle")
+                    await new_page.wait_for_selector("body", state="visible")
+                    print("Billing page loaded successfully")
+                    
+                    try:
+                        button = await new_page.wait_for_selector("text='Continue as Practice Staff'", timeout=10000)
+                        if button:
+                            await button.click()
+                            print("Clicked 'Continue as Practice Staff'")
+                            logger.info("Clicked 'Continue as Practice Staff'")
+                    except Exception as e:
+                        logger.warning(f"Practice Staff button not found: {e}")
+                    
+                    print("Navigating to Payer Payments...")
+                    await go_to_payer_payments(new_page)
+                    print("Payer Payments page loaded")
+                    
+                    print("Searching document IDs...")
+                    await search_document_ids(new_page, EXCEL_PATH)
+                    print("Document ID search completed")
+                    
+                except Exception as billing_error:
+                    print(f"ERROR during billing processing: {billing_error}")
+                    logger.error(f"Error during billing processing: {billing_error}", exc_info=True)
+                    print("Continuing to document download despite billing error...")
+                
+                # Logout billing (if page still exists)
+                try:
+                    logout_btn_billing = new_page.locator("#app-logout")
+                    if await logout_btn_billing.count() > 0:
+                        print("Logging out from billing...")
+                        logger.info("Logging out from billing...")
+                        await logout_btn_billing.click()
+                        await new_page.wait_for_timeout(2000)
+                        await new_page.close()
                 except Exception as e:
-                    logger.warning(f"Practice Staff button not found: {e}")
-                
-                await go_to_payer_payments(new_page)
-                await search_document_ids(new_page, EXCEL_PATH)
-                
-                # Logout billing
-                logout_btn_billing = new_page.locator("#app-logout")
-                if await logout_btn_billing.count() > 0:
-                    print("Logging out from billing...")
-                    logger.info("Logging out from billing...")
-                    await logout_btn_billing.click()
-                    await new_page.wait_for_timeout(2000)
-                    await new_page.close()
+                    logger.warning(f"Error during billing logout: {e}")
                 
                 await page.wait_for_timeout(5000)
+            else:
+                print(f"No billing ID provided for {app_name}, skipping billing check")
+                logger.warning(f"Billing ID missing for {app_name}")
+            
+            # Process document downloads (ALWAYS run if billing_id exists, even if billing failed)
+            if billing_id:
                 
                 # Process document downloads
+                print(f"\n{'='*60}")
+                print(f"STARTING DOCUMENT DOWNLOAD PROCESSING FOR {app_name}")
+                print(f"{'='*60}")
+                logger.info(f"Starting document download processing for {app_name}")
+                
                 try:
+                    print(f"Reading Excel file: {EXCEL_PATH}")
+                    logger.info(f"Reading Excel file: {EXCEL_PATH}")
                     df = pd.read_excel(str(EXCEL_PATH))
+                    print(f"Excel file loaded successfully. Rows: {len(df)}")
+                    logger.info(f"Excel file loaded: {len(df)} rows")
+                    
                     if "Download_Status" not in df.columns:
                         df["Download_Status"] = ""
+                        print("Added Download_Status column")
                     
+                    print("Getting TIN options from page...")
+                    logger.info("Getting TIN options from page...")
                     _, options = await get_tin_options(page)
                     tin_list = [opt for opt in options if opt.strip().upper() != "ALL TIN"]
                     
+                    print(f"Found {len(tin_list)} TINs to process")
+                    for i, tin in enumerate(tin_list, 1):
+                        print(f"  TIN {i}: '{tin}' (type: {type(tin)}, length: {len(tin)})")
+                    logger.info(f"Found {len(tin_list)} TINs to process: {tin_list}")
+                    
+                    # Debug: Show unique TINs in DataFrame
+                    if "TIN" in df.columns:
+                        unique_tins_in_df = df["TIN"].unique().tolist()
+                        print(f"\nDEBUG: DataFrame contains {len(unique_tins_in_df)} unique TIN(s):")
+                        for i, tin_val in enumerate(unique_tins_in_df, 1):
+                            print(f"  DF TIN {i}: '{tin_val}' (type: {type(tin_val)}, length: {len(str(tin_val))})")
+                        logger.info(f"Unique TINs in DataFrame: {unique_tins_in_df}")
+                    else:
+                        print("WARNING: No TIN column found in DataFrame!")
+                        logger.warning("No TIN column found in DataFrame!")
+                    
+                    if not tin_list:
+                        print("WARNING: No TINs found to process!")
+                        logger.warning("No TINs found to process!")
+                    
                     for tin in tin_list:
-                        print(f"\nProcessing downloads for TIN: {tin}")
+                        print(f"\n{'='*50}")
+                        print(f"Processing downloads for TIN: {tin}")
+                        print(f"{'='*50}")
                         logger.info(f"Processing downloads for TIN: {tin}")
+                        
+                        print(f"Selecting TIN: {tin}")
                         await page.select_option("#MainContent_ddlTIN", label=tin)
                         await page.wait_for_load_state("networkidle")
+                        
+                        print("Setting settlement status to 'All'")
                         await page.select_option("#MainContent_ddlSettlementStatus", label="All")
                         await page.wait_for_load_state("networkidle")
-                        await wait_for_table(page, retries=5)
                         
-                        stats = await process_echo_documents(
+                        print("Waiting for table to load...")
+                        await wait_for_table(page, retries=5)
+                        print("Table loaded successfully")
+                        
+                        print(f"Calling process_excel_and_download_for_tin for TIN: {tin}")
+                        logger.info(f"Calling process_excel_and_download_for_tin for TIN: {tin}")
+                        
+                        # Filter DataFrame for current TIN
+                        print(f"DEBUG: Looking for TIN='{tin}' in DataFrame")
+                        print(f"DEBUG: DataFrame TIN column type: {df['TIN'].dtype if 'TIN' in df.columns else 'N/A'}")
+                        print(f"DEBUG: Sample TIN values from DF: {df['TIN'].head(3).tolist() if 'TIN' in df.columns and not df.empty else 'N/A'}")
+                        
+                        # Try exact match first
+                        tin_df = df[df["TIN"] == tin].copy() if "TIN" in df.columns else df.copy()
+                        
+                        # If no exact match and TIN column exists, try to find by extracting just the number
+                        if len(tin_df) == 0 and "TIN" in df.columns and not df.empty:
+                            print(f"DEBUG: No exact match for '{tin}'. Trying smart matching...")
+                            
+                            # Extract just the TIN number from the dropdown option (e.g., "823452074" from "823452074 - Practice Name")
+                            tin_number = tin.split()[0].strip() if ' ' in tin else tin.strip()
+                            print(f"DEBUG: Extracted TIN number: '{tin_number}'")
+                            
+                            # Try matching with extracted number
+                            tin_df = df[df["TIN"].astype(str).str.contains(tin_number, case=False, na=False, regex=False)].copy()
+                            print(f"DEBUG: Found {len(tin_df)} rows using smart matching")
+                        
+                        print(f"Filtered {len(tin_df)} rows for TIN: {tin}")
+                        
+                        if len(tin_df) == 0:
+                            print(f"WARNING: No data found for TIN: {tin}. Skipping download for this TIN.")
+                            logger.warning(f"No data found for TIN: {tin}")
+                            continue
+                        
+                        
+                        await process_excel_and_download_for_tin(
                             page=page,
-                            df=df,
+                            df=tin_df,
                             app_name=app_name,
+                            EXCEL_PATH=str(EXCEL_PATH),
                             pdf_folder=pdf_folder
                         )
-                        logger.info(f"TIN {tin} processing stats: {stats}")
+                        
+                        print(f"process_excel_and_download_for_tin completed for TIN: {tin}")
+                        logger.info(f"Completed downloads for TIN: {tin}")
                     
                     # Retry pending documents
                     pending_df = df[df["Download_Status"] == "Pending"]
@@ -540,29 +424,47 @@ async def process_single_practice(
                             await page.wait_for_load_state("networkidle")
                             await wait_for_table(page, retries=5)
                             
-                            retry_stats = await process_echo_documents(
+                            # Filter DataFrame for current TIN (with smart matching)
+                            tin_pending_df = pending_df[pending_df["TIN"] == tin].copy() if "TIN" in pending_df.columns else pending_df.copy()
+                            
+                            # If no exact match, try smart matching
+                            if len(tin_pending_df) == 0 and "TIN" in pending_df.columns and not pending_df.empty:
+                                tin_number = tin.split()[0].strip() if ' ' in tin else tin.strip()
+                                tin_pending_df = pending_df[pending_df["TIN"].astype(str).str.contains(tin_number, case=False, na=False, regex=False)].copy()
+                            
+                            print(f"Retrying {len(tin_pending_df)} pending documents for TIN: {tin}")
+                            
+                            if len(tin_pending_df) == 0:
+                                print(f"No pending documents for TIN: {tin}")
+                                continue
+                            
+                            await process_excel_and_download_for_tin(
                                 page=page,
-                                df=df,
+                                df=tin_pending_df,
                                 app_name=app_name,
+                                EXCEL_PATH=str(EXCEL_PATH),
                                 pdf_folder=pdf_folder
                             )
-                            logger.info(f"TIN {tin} retry stats: {retry_stats}")
+                            logger.info(f"TIN {tin} retry completed")
                     
                     df.to_excel(str(EXCEL_PATH), index=False)
                     print(f"\nUpdated download status saved: {EXCEL_PATH}")
                     logger.info(f"Updated download status saved: {EXCEL_PATH}")
                     
                 except Exception as e:
-                    logger.error(f"Error during download processing for {app_name}: {e}")
+                    logger.error(f"Error during download processing for {app_name}: {e}", exc_info=True)
+                    print(f"ERROR during download processing: {e}")
                 
                 # Logout Echo
-                logout_btn_Echo = page.locator("#btnLogout")
-                if await logout_btn_Echo.count() > 0:
-                    print("Logging out from Echo...")
-                    await logout_btn_Echo.click()
-                    await page.wait_for_timeout(20000)
-            else:
-                logger.warning(f"Billing ID missing for {app_name}")
+                try:
+                    logout_btn_Echo = page.locator("#btnLogout")
+                    if await logout_btn_Echo.count() > 0:
+                        print("Logging out from Echo...")
+                        logger.info("Logging out from Echo...")
+                        await logout_btn_Echo.click()
+                        await page.wait_for_timeout(20000)
+                except Exception as e:
+                    logger.warning(f"Error during Echo logout: {e}")
         
         # Cleanup practice-specific directory (keep parent folder)
         try:
@@ -594,7 +496,10 @@ async def process_single_practice(
 
 @flow(
     name="Process All Practices Concurrently",
-    log_prints=True
+    log_prints=True,
+    flow_run_name="automation-{start_date}-to-{end_date}",
+    retries=0,
+    retry_delay_seconds=0
 )
 async def automation_app(playwright: Playwright, logger: logging.Logger, practice_data: dict, start_date: str, end_date: str): 
     """

@@ -26,13 +26,6 @@ async def wait_for_table(page, retries=5):
 async def find_row_across_pages(page, doc_id):
     page_number = 1
 
-    # Reset to first page
-    first_page_link = page.locator("tr[align='center'] a").filter(has_text="1")
-    if await first_page_link.count() > 0:
-        await first_page_link.first.click()
-        await page.wait_for_load_state("networkidle")
-        await page.wait_for_timeout(3000)
-
     while True:
         print(f"\n--- Searching Page {page_number} for {doc_id} ---")
         await wait_for_table(page, retries=5)
@@ -134,3 +127,22 @@ async def process_excel_and_download_for_tin(page, df, app_name, EXCEL_PATH, pdf
         if df.at[index, "Download_Status"] != "Downloaded":
             df.at[index, "Download_Status"] = "Pending"
             continue
+    
+    # Save updated DataFrame back to Excel after processing all documents
+    try:
+        # Reload the full Excel file
+        full_df = pd.read_excel(str(EXCEL_PATH))
+        
+        # Update the rows that were processed
+        for index, row in df.iterrows():
+            # Find matching row in full_df by Document ID
+            doc_id = str(row["Document ID"]).strip()
+            mask = full_df["Document ID"].astype(str).str.strip() == doc_id
+            if mask.any():
+                full_df.loc[mask, "Download_Status"] = row["Download_Status"]
+        
+        # Save back to Excel
+        full_df.to_excel(str(EXCEL_PATH), index=False)
+        print(f"\nDownload status saved to Excel: {EXCEL_PATH}")
+    except Exception as e:
+        print(f"Error saving Excel file: {e}")

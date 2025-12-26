@@ -14,5 +14,5 @@ REPORT_DIR = PROJECT_ROOT / "src" / "Echo automation Output"
 DOWNLOAD_DIR = REPORT_DIR  # Alias for backward compatibility
 
 # Prefect Concurrency Settings
-MAX_CONCURRENT_TASKS = 5  # Limits concurrent document downloads per TIN
+MAX_CONCURRENT_TASKS = 50  # Limits concurrent document downloads per TIN
 MAX_CONCURRENT_PRACTICES = 3  # Limits concurrent practices (each needs own browser)

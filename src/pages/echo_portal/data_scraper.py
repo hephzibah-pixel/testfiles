@@ -76,9 +76,25 @@ async def Scrape_All_Pages_As_Pandas(page, start_date: str, end_date: str):
         try:
             await link.wait_for(state="visible", timeout=5000)
         except:
-            print(f"Page {next_page} not ready yet. Retrying...")
-            await page.wait_for_timeout(1500)
-            break  # retry the loop
+            # print(f"Page {next_page} not ready yet. Retrying...")
+            # await page.wait_for_timeout(1500) 
+            
+            # break  # retry the loop 
+            print(f"Page {next_page} not ready yet.") 
+            await page.wait_for_timeout(1500) 
+            print("Moving back to Page 1 before stopping...")
+
+            # Move back to Page 1 using __doPostBack
+            await page.wait_for_function("typeof __doPostBack === 'function'")
+            await page.evaluate(
+                "__doPostBack('ctl00$MainContent$gvParent','Page$1')"
+            )
+
+            # Wait for grid to reload
+            await page.wait_for_selector("#MainContent_gvParent", timeout=30000)
+
+            print("Returned to Page 1. Stopping pagination loop.")
+            break
 
         # 6. Click the next page
         print(f"Navigating to page {next_page}")
