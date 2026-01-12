@@ -5,7 +5,7 @@ from typing import List, Optional
 from pydantic import BaseModel, Field
 
 # Configure Prefect BEFORE any imports that might use it
-os.environ["PREFECT_API_URL"] = os.getenv("PREFECT_API_URL", "http://localhost:4200/api")
+os.environ["PREFECT_API_URL"] = os.getenv("PREFECT_API_URL", "https://prefect.techclarity.in/api")
 
 project_root = Path(__file__).parent.parent
 if str(project_root) not in sys.path:

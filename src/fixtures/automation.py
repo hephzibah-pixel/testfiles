@@ -1,4 +1,4 @@
-from playwright.async_api import async_playwright, Playwright
+from playwright.async_api import async_playwright, Playwright, expect
 import asyncio
 import os
 import shutil
@@ -6,14 +6,14 @@ from pathlib import Path
 from typing import Dict, Any
 
 # Configure Prefect BEFORE any imports that might use it
-os.environ["PREFECT_API_URL"] = os.getenv("PREFECT_API_URL", "http://localhost:4200/api")
+os.environ["PREFECT_API_URL"] = os.getenv("PREFECT_API_URL", "https://prefect.techclarity.in/api")
 
 from prefect import flow, task, get_run_logger
 
 from src.auth.onelogin_authenticator import OneLoginAuthenticator
 from src.utils.settings import USER_DATA_DIR, base_url, OTP_SECRETS_JSON, REPORT_DIR, MAX_CONCURRENT_TASKS
 from src.env_data import env 
-from src.otp.otp_generator import generate_otp 
+from src.otp.otp_generator import generate_otp
 from src.pages.echo_portal.form_selectors import get_tin_options,get_status_options 
 from src.pages.echo_portal.data_scraper import Scrape_All_Pages_As_Pandas 
 from src.pages.billing_portal.payer_payments import go_to_payer_payments 
@@ -102,8 +102,8 @@ async def process_single_practice(
             Echo_url = f"{base_url}{echo_id}"
             logger.info(f"Launching browser: Echo {Echo_url}")
             print(f"Visiting: {Echo_url}")
-            await page.goto(Echo_url, wait_until="networkidle")
-            
+            await page.goto(Echo_url, wait_until="networkidle") 
+                    
             # Handle Session Override
             btn = page.locator("#MainContent_btnOverrideSessionYes")
             try:
@@ -114,9 +114,9 @@ async def process_single_practice(
                 await page.wait_for_load_state("networkidle")
                 await page.wait_for_timeout(1000)
             except:
-                pass
-            
-            # Handle OTP
+                pass  
+ 
+            # Handle OTP 
             with open(OTP_SECRETS_JSON, "r") as f:
                 otp_secrets = json.load(f)
             
@@ -126,7 +126,17 @@ async def process_single_practice(
                     "practice": app_name,
                     "status": "failed",
                     "reason": "otp_secret_missing"
-                }
+                } 
+            
+             # Screenshot
+            folder_name = "screenshot"
+            if not os.path.exists(folder_name):
+                os.makedirs(folder_name)
+
+            filename = f"{folder_name}/{app_name}.png"
+            await page.wait_for_selector("body", state="visible")
+            await page.screenshot(path=filename, full_page=True)
+            print(f"Screenshot saved to {filename}")
             
             otp = await generate_otp(page, app_name)
             if otp is None:
@@ -136,12 +146,7 @@ async def process_single_practice(
                     "status": "failed",
                     "reason": "otp_failed"
                 }
-            
-            print(f"{app_name} OTP submitted successfully: {otp}")
-            logger.info(f"{app_name} OTP submitted successfully: {otp}")
-            
-            await page.wait_for_timeout(5000)
-            
+
             # Create practice-specific folder structure
             Current_date = datetime.now().strftime("%Y%m%d")
             REPORT_DIR.mkdir(parents=True, exist_ok=True)
@@ -264,7 +269,46 @@ async def process_single_practice(
                     await new_page.wait_for_load_state("networkidle")
                     await new_page.wait_for_selector("body", state="visible")
                     print("Billing page loaded successfully")
-                    
+
+                    # OTP - Billing  
+                    try:
+                        otp_locator = new_page.locator("#m2bodyLogin .login-multi-factor-header span")
+                        await new_page.wait_for_load_state("domcontentloaded")
+                        otp_visible = False
+                        for _ in range(10):
+                            if await otp_locator.is_visible():
+                                otp_visible = True
+                                break
+                            await new_page.wait_for_timeout(3000) 
+                        if otp_visible:
+                            print("OTP screen visible")
+                            with open(OTP_SECRETS_JSON, "r") as f:
+                                otp_secrets = json.load(f)
+                                print(f"otp secret by billing {otp_secrets}")
+                            print(f" app name: {app_name}")
+                            if app_name not in otp_secrets:
+                                logger.error(f"No OTP secret found for {app_name}")
+                                return {
+                                    "practice": app_name,
+                                    "status": "failed",
+                                    "reason": "otp_secret_missing"
+                                }
+                                
+                            otp = await generate_otp(new_page, app_name)
+                            if otp is None:
+                                logger.error(f"OTP failed for {app_name}")
+                                return {
+                                    "practice": app_name,
+                                    "status": "failed",
+                                    "reason": "otp_failed"
+                                }
+                                
+                            print(f"{app_name} OTP submitted successfully: {otp}")
+                            logger.info(f"{app_name} OTP submitted successfully: {otp}")  
+
+                    except Exception as e:
+                            print(f"There is no otp for {app_name}") 
+
                     try:
                         button = await new_page.wait_for_selector("text='Continue as Practice Staff'", timeout=10000)
                         if button:
@@ -398,13 +442,19 @@ async def process_single_practice(
                             continue
                         
                         
-                        await process_excel_and_download_for_tin(
+                        # Process downloads and get updated DataFrame
+                        updated_tin_df = await process_excel_and_download_for_tin(
                             page=page,
                             df=tin_df,
                             app_name=app_name,
                             EXCEL_PATH=str(EXCEL_PATH),
                             pdf_folder=pdf_folder
                         )
+                        
+                        # Update the main DataFrame with the changes
+                        if not updated_tin_df.empty:
+                            for idx in updated_tin_df.index:
+                                df.loc[idx, "Download_Status"] = updated_tin_df.loc[idx, "Download_Status"]
                         
                         print(f"process_excel_and_download_for_tin completed for TIN: {tin}")
                         logger.info(f"Completed downloads for TIN: {tin}")
@@ -438,18 +488,35 @@ async def process_single_practice(
                                 print(f"No pending documents for TIN: {tin}")
                                 continue
                             
-                            await process_excel_and_download_for_tin(
+                            # Process pending downloads and get updated DataFrame
+                            updated_pending_df = await process_excel_and_download_for_tin(
                                 page=page,
                                 df=tin_pending_df,
                                 app_name=app_name,
                                 EXCEL_PATH=str(EXCEL_PATH),
                                 pdf_folder=pdf_folder
                             )
+                            
+                            # Update the main DataFrame with the changes
+                            if not updated_pending_df.empty:
+                                for idx in updated_pending_df.index:
+                                    df.loc[idx, "Download_Status"] = updated_pending_df.loc[idx, "Download_Status"]
                             logger.info(f"TIN {tin} retry completed")
                     
-                    df.to_excel(str(EXCEL_PATH), index=False)
-                    print(f"\nUpdated download status saved: {EXCEL_PATH}")
-                    logger.info(f"Updated download status saved: {EXCEL_PATH}")
+                    # Save the updated DataFrame back to Excel
+                    try:
+                        df.to_excel(str(EXCEL_PATH), index=False)
+                        print(f"\nUpdated download status saved: {EXCEL_PATH}")
+                        logger.info(f"Updated download status saved: {EXCEL_PATH}")
+                    except Exception as excel_save_error:
+                        print(f"ERROR saving Excel file: {excel_save_error}")
+                        logger.error(f"Error saving Excel file: {excel_save_error}")
+                        # Return failure status for this practice
+                        return {
+                            "practice": app_name,
+                            "status": "failed",
+                            "reason": f"excel_save_error: {str(excel_save_error)}"
+                        }
                     
                 except Exception as e:
                     logger.error(f"Error during download processing for {app_name}: {e}", exc_info=True)

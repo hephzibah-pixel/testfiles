@@ -58,11 +58,11 @@ async def find_row_across_pages(page, doc_id):
 
 # Get  All Tin Options
 
-async def get_tin_options(page):
-    dropdown = page.locator("#MainContent_ddlTIN option")
-    options = [await opt.inner_text() for opt in await dropdown.all()]
-    selected = await page.locator("#MainContent_ddlTIN").input_value()
-    return selected, options
+# async def get_tin_options(page):
+#     dropdown = page.locator("#MainContent_ddlTIN", timeout=30000)
+#     options = [await opt.inner_text() for opt in await dropdown.all()]
+#     selected = await page.locator("#MainContent_ddlTIN").input_value()
+#     return selected, options
 
 # Main Download Function per TIN
 async def process_excel_and_download_for_tin(page, df, app_name, EXCEL_PATH, pdf_folder=None):
@@ -77,37 +77,75 @@ async def process_excel_and_download_for_tin(page, df, app_name, EXCEL_PATH, pdf
     pdf_folder = Path(pdf_folder)
     pdf_folder.mkdir(parents=True, exist_ok=True)
 
+    # Ensure Download_Status column exists in excel 
+    excel_df = pd.read_excel(EXCEL_PATH) 
+    print(f"excel_df:{excel_df}")
+    print(f"excel_df index: {excel_df.index.tolist()}")
+    print(f"excel_df shape: {excel_df.shape}")
+    
+    if "Download_Status" not in excel_df.columns:
+        excel_df["Download_Status"] = "" 
+        print(f"excel_df.columns {excel_df.columns}")
+    
+    # Reset index to ensure it matches df index
+    excel_df = excel_df.reset_index(drop=True)
+    print(f"After reset - excel_df index: {excel_df.index.tolist()}")
+
     for index, row in df.iterrows():
         doc_id = str(row["Document ID"]).strip()
         settlement = str(row["Settlement"]).strip()
-        status = str(row["Status"]).strip()
+        status = str(row["Status"]).strip() 
 
+
+        # Skip already downloaded documents
         if df.at[index, "Download_Status"] == "Downloaded":
+            print(f"Skipping already downloaded document: {doc_id}")
             continue
 
+        # Check if document should be skipped
         if "Nonpayment RA" in doc_id:
             df.at[index, "Download_Status"] = "Skipped"
+            # UPDATE BOTH DATAFRAMES - use exact index match
+            excel_df.loc[index, "Download_Status"] = "Skipped"
+            excel_df.to_excel(EXCEL_PATH, index=False)
+            print(f"Skipped document {doc_id} due to Nonpayment RA")
             continue
 
         if settlement.upper() in ["N/A", "NOT CLEARED", ""] or status.upper() != "UNPOSTED":
             df.at[index, "Download_Status"] = "Skipped"
+            # UPDATE BOTH DATAFRAMES - use exact index match
+            excel_df.loc[index, "Download_Status"] = "Skipped"
+            excel_df.to_excel(EXCEL_PATH, index=False)
+            print(f"Skipped document {doc_id} due to status: {status}")
             continue
 
-        # row_locator = await find_row_across_pages(page, doc_id) 
+        # Try to find the document row
+        row_locator = None
         try:
             row_locator = await find_row_across_pages(page, doc_id)
         except Exception as e:
             print(f"Table error for {doc_id}: {e}")
             df.at[index, "Download_Status"] = "Pending"
-            continue 
+            # UPDATE BOTH DATAFRAMES - use exact index match
+            excel_df.loc[index, "Download_Status"] = "Pending" 
+            excel_df.to_excel(EXCEL_PATH, index=False)
+            print(f"Marked document {doc_id} as Pending due to table error")
+            continue
 
         if not row_locator:
             df.at[index, "Download_Status"] = "Pending"
+            # UPDATE BOTH DATAFRAMES - use exact index match
+            excel_df.loc[index, "Download_Status"] = "Pending"
+            excel_df.to_excel(EXCEL_PATH, index=False)
+            print(f"Marked document {doc_id} as Pending - row not found")
             continue
+            
 
         # Save PDF in practice-specific PDF folder
         save_path = pdf_folder / f"{app_name.replace(' ', '_')}_{doc_id}.pdf"
 
+        # Attempt download with retries
+        download_successful = False
         for attempt in range(MAX_ATTEMPTS):
             try:
                 async with row_locator.page.expect_download() as download_info:
@@ -118,31 +156,34 @@ async def process_excel_and_download_for_tin(page, df, app_name, EXCEL_PATH, pdf
 
                 df.at[index, "Download_Status"] = "Downloaded"
                 print(f"Downloaded: {save_path}")
+                download_successful = True
                 break
 
             except Exception as e:
                 print(f"Retry {attempt+1} failed for {doc_id}: {e}")
                 await page.wait_for_timeout(3000)
 
-        if df.at[index, "Download_Status"] != "Downloaded":
+        # If download failed after all attempts, mark as pending
+        if not download_successful:
             df.at[index, "Download_Status"] = "Pending"
+            # UPDATE BOTH DATAFRAMES - use exact index match
+            excel_df.loc[index, "Download_Status"] = "Pending" 
+            excel_df.to_excel(EXCEL_PATH, index=False)
+            print(f"Marked document {doc_id} as Pending - download failed")
+            continue
+        
+        # If download was successful, save downloaded status to Excel
+        if download_successful:
+            # UPDATE BOTH DATAFRAMES - use exact index match
+            df.at[index, "Download_Status"] = "Downloaded"
+            excel_df.loc[index, "Download_Status"] = "Downloaded" 
+            excel_df.to_excel(EXCEL_PATH, index=False)
+            print(f"Marked document {doc_id} as Downloaded")
             continue
     
-    # Save updated DataFrame back to Excel after processing all documents
-    try:
-        # Reload the full Excel file
-        full_df = pd.read_excel(str(EXCEL_PATH))
-        
-        # Update the rows that were processed
-        for index, row in df.iterrows():
-            # Find matching row in full_df by Document ID
-            doc_id = str(row["Document ID"]).strip()
-            mask = full_df["Document ID"].astype(str).str.strip() == doc_id
-            if mask.any():
-                full_df.loc[mask, "Download_Status"] = row["Download_Status"]
-        
-        # Save back to Excel
-        full_df.to_excel(str(EXCEL_PATH), index=False)
-        print(f"\nDownload status saved to Excel: {EXCEL_PATH}")
-    except Exception as e:
-        print(f"Error saving Excel file: {e}")
+    # Save the final state of excel_df to ensure all changes are persisted
+    excel_df.to_excel(EXCEL_PATH, index=False)
+    print(f"\nAll download statuses have been saved to Excel: {EXCEL_PATH}")
+    
+    # Return the updated df so the calling function can use it
+    return df

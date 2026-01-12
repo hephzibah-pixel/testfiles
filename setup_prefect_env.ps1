@@ -2,7 +2,7 @@
 # Run this before starting your automation
 
 # Set Prefect API URL
-$env:PREFECT_API_URL = "http://localhost:4200/api"
+$env:PREFECT_API_URL = "https://prefect.techclarity.in/api"
 
 Write-Host "✅ Environment variable set:" -ForegroundColor Green
 Write-Host "   PREFECT_API_URL = $env:PREFECT_API_URL" -ForegroundColor Cyan
@@ -23,7 +23,7 @@ if ($serverStatus) {
 # Test API connection
 Write-Host "`nTesting API connection..." -ForegroundColor Yellow
 try {
-    $response = Invoke-WebRequest -Uri "http://localhost:4200/api/health" -UseBasicParsing -ErrorAction Stop
+    $response = Invoke-WebRequest -Uri "https://prefect.techclarity.in/api/health" -UseBasicParsing -ErrorAction Stop
     Write-Host "✅ API is accessible: Status $($response.StatusCode)" -ForegroundColor Green
 } catch {
     Write-Host "❌ Cannot reach API. Please check if Prefect server is running." -ForegroundColor Red

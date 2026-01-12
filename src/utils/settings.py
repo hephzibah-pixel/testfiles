@@ -7,7 +7,8 @@ USER_DATA_DIR = "./playwright user data"
 
 base_url = "https://app.onelogin.com/launch/" 
 
-OTP_SECRETS_JSON = PROJECT_ROOT / "src" / "config" / "otp_secrets.json"
+OTP_SECRETS_JSON = PROJECT_ROOT / "src" / "config" / "otp_secrets.json" 
+
 
 # Report directory for Excel files and PDF downloads
 REPORT_DIR = PROJECT_ROOT / "src" / "Echo automation Output"

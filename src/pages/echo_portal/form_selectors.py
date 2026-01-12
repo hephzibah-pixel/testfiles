@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 
 async def get_tin_options(page):
     tin_select = page.locator("#MainContent_ddlTIN")
-
+    await tin_select.wait_for(timeout=30000)
     all_options = await tin_select.locator("option").all_inner_texts()
 
     selected_value = await tin_select.input_value()

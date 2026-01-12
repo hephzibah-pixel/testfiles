@@ -24,4 +24,7 @@ playwright user data/
 
 
 package-lock.json/
-package.json/
+package.json/ 
+Echo automation Output/
+screenshot/ 
+logs/
